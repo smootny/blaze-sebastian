@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const BASE = "/blaze-sebastian";
 
@@ -16,12 +16,11 @@ type Project = {
   tagline: string;
   description: string;
   icon: string;
-  video: string;
-  poster: string;
+  screens: string[];
   tags: string[];
   appStore?: string;
   code: string;
-  glow: "glow-green" | "glow-coral";
+  glow: string;
   accent: string;
 };
 
@@ -30,28 +29,26 @@ const PROJECTS: Project[] = [
     name: "Training Tools",
     tagline: "Water, notes, diet & progress",
     description:
-      "All the small tools I wanted at the gym in one app: stopwatch with laps, hydration goal with progress chart, calorie counter, workout notes, personal bests and a before/after photo slider. No sign-up – your data stays on your phone.",
+      "Stay on top of everyday workouts and habits: time your sets, track water intake, count calories, compare progress photos, write notes and save personal bests – with light/dark themes and EN/PL support. Migrated from an earlier Angular/Ionic app to a fully native React Native build for better performance.",
     icon: `${BASE}/assets/icons/training-tools.png`,
-    video: `${BASE}/assets/videos/training-tools.mp4`,
-    poster: `${BASE}/assets/videos/training-tools.jpg`,
+    screens: Array.from({ length: 9 }, (_, i) => `${BASE}/assets/screens/tt-${String(i + 1).padStart(2, "0")}.webp`),
     tags: ["React Native", "TypeScript", "AsyncStorage", "Animated API"],
     appStore: "https://apps.apple.com/app/id6754339713",
     code: "https://github.com/smootny/TrainingTools",
-    glow: "glow-green",
+    glow: "rgba(34, 197, 94, 0.28)",
     accent: "#22c55e",
   },
   {
     name: "Who Pays?!",
     tagline: "A fun decision-making game",
     description:
-      "The bill comes and nobody moves. Everyone puts a finger on the screen, the countdown starts and the app picks who pays. Multi-touch, Lottie animations and four themes to choose from.",
+      "Splitting the bill when paying separately is impossible? Pick a theme, everyone places a finger on the screen and a random picker animation decides who pays. Built with React Native and Expo, with Lottie animations and a fully custom design.",
     icon: `${BASE}/assets/icons/who-pays.png`,
-    video: `${BASE}/assets/videos/who-pays.mp4`,
-    poster: `${BASE}/assets/videos/who-pays.jpg`,
+    screens: Array.from({ length: 5 }, (_, i) => `${BASE}/assets/screens/wp-${String(i + 1).padStart(2, "0")}.webp`),
     tags: ["React Native", "Expo", "TypeScript", "Lottie"],
     appStore: "", // TODO: paste the App Store link for Who Pays?!
     code: "https://github.com/smootny/WhoPays",
-    glow: "glow-coral",
+    glow: "rgba(255, 90, 95, 0.26)",
     accent: "#ff5a5f",
   },
 ];
@@ -60,32 +57,95 @@ const EXPERIENCE = [
   {
     role: "React Native Developer",
     company: "Efigence",
-    period: "2025 – 2026",
-    text: "Mobile banking app for a fintech client – React Native and TypeScript in a regulated, security-first environment.",
+    period: "06/2025 – Present",
+    project: "Riyad Bank · mobile banking app",
+    points: [
+      "Own frontend delivery of complex banking features – from acceptance criteria, BRDs, UI designs and API contracts to implementation plans, component structures and Redux state flows.",
+      "Built AlFursan loyalty features: dynamic bonus banners, reward progress, card activation, membership journeys and a miles calculator with business-rule validation.",
+      "Delivered a manual income-entry fallback and referral-code support for credit card applications – dynamic forms, document uploads, resumable drafts and CMS feature flags.",
+      "Resolved SIT/UAT defects and production hotfixes across React Native components, Redux state, navigation flows and REST integrations.",
+    ],
+    tags: ["React Native", "TypeScript", "Redux", "REST APIs"],
   },
   {
     role: "Frontend Developer",
     company: "Atos / Eviden",
-    period: "2021 – 2025",
-    text: "Enterprise web applications built with Angular and Vue for international clients.",
+    period: "02/2021 – 06/2025",
+    project: "Volkswagen Group · Recruitment Tracker",
+    points: [
+      "Volkswagen automotive infotainment app (~2.5 years): reusable Angular components and reactive data flows with NgRx and RxJS.",
+      "Implemented multilingual support, Bluetooth connectivity and notification systems; adapted the UI to three screen sizes and wrote Jest tests.",
+      "Internal HR recruitment tracker in Vue.js 2 and Vuex (~1.5 years): searchable dropdowns, drag-and-drop uploads and in-app file previews.",
+    ],
+    tags: ["Angular", "NgRx", "RxJS", "Vue.js 2", "Jest"],
   },
 ];
 
 const DEVICON = `${BASE}/assets/stack`;
 const STACK = [
   { name: "React Native", icon: `${DEVICON}/react-original.svg` },
+  { name: "Expo", icon: `${DEVICON}/expo-original.svg`, invert: true },
   { name: "TypeScript", icon: `${DEVICON}/typescript-original.svg` },
   { name: "JavaScript", icon: `${DEVICON}/javascript-original.svg` },
-  { name: "Next.js", icon: `${DEVICON}/nextjs-original.svg`, invert: true },
+  { name: "React Navigation", icon: `${DEVICON}/reactnavigation-original.svg` },
+  { name: "Redux", icon: `${DEVICON}/redux-original.svg` },
   { name: "Angular", icon: `${DEVICON}/angular-original.svg` },
+  { name: "NgRx", icon: `${DEVICON}/ngrx-original.svg` },
+  { name: "RxJS", icon: `${DEVICON}/rxjs-original.svg` },
   { name: "Vue.js", icon: `${DEVICON}/vuejs-original.svg` },
-  { name: "Tailwind CSS", icon: `${DEVICON}/tailwindcss-original.svg` },
-  { name: "Node.js", icon: `${DEVICON}/nodejs-original.svg` },
   { name: "Jest", icon: `${DEVICON}/jest-plain.svg` },
   { name: "Xcode", icon: `${DEVICON}/xcode-original.svg` },
+  { name: "Android Studio", icon: `${DEVICON}/androidstudio-original.svg` },
   { name: "Git", icon: `${DEVICON}/git-original.svg` },
-  { name: "Figma", icon: `${DEVICON}/figma-original.svg` },
+  { name: "GitLab", icon: `${DEVICON}/gitlab-original.svg` },
 ];
+
+function Carousel({ images, name, glow }: { images: string[]; name: string; glow: string }) {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const n = images.length;
+  useEffect(() => {
+    if (paused) return;
+    const t = setInterval(() => setI((v) => (v + 1) % n), 3200);
+    return () => clearInterval(t);
+  }, [paused, n]);
+  const go = (d: number) => setI((v) => (v + d + n) % n);
+  const startX = useRef(0);
+  return (
+    <div
+      className="w-[240px] sm:w-[260px]"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={(e) => { startX.current = e.touches[0].clientX; setPaused(true); }}
+      onTouchEnd={(e) => {
+        const dx = e.changedTouches[0].clientX - startX.current;
+        if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+        setPaused(false);
+      }}
+    >
+      <div className="carousel-frame relative overflow-hidden rounded-[28px]" style={{ boxShadow: `0 0 120px 8px ${glow}, 0 30px 60px -20px rgba(0,0,0,.8)` }}>
+        <div className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(-${i * 100}%)` }}>
+          {images.map((src, k) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={src} src={src} alt={`${name} – App Store screenshot ${k + 1}`} loading={k === 0 ? "eager" : "lazy"} className="aspect-[1290/2796] w-full shrink-0 object-cover" />
+          ))}
+        </div>
+        <button aria-label="Previous screenshot" onClick={() => go(-1)} className="carousel-btn left-2">‹</button>
+        <button aria-label="Next screenshot" onClick={() => go(1)} className="carousel-btn right-2">›</button>
+      </div>
+      <div className="mt-5 flex justify-center gap-1.5">
+        {images.map((_, k) => (
+          <button
+            key={k}
+            aria-label={`Show screenshot ${k + 1}`}
+            onClick={() => setI(k)}
+            className={`h-1.5 rounded-full transition-all ${k === i ? "w-6 bg-white" : "w-1.5 bg-white/30 hover:bg-white/60"}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function GithubIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -194,8 +254,8 @@ export default function Page() {
               Hi, I am Sebastian Blaze
             </h1>
             <p className="mt-5 max-w-lg text-lg leading-snug text-zinc-300">
-              Mobile developer from Wrocław building React Native apps – from fintech banking to my own
-              apps shipped on the App Store.
+              5+ years building web and mobile apps. Today I deliver mobile banking features in React Native
+              and ship my own apps to the App Store.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a href="#contact" className="btn-primary rounded-full px-7 py-3 font-semibold">
@@ -214,9 +274,9 @@ export default function Page() {
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">From idea to the App Store</h2>
             <p className="text-lg leading-relaxed text-zinc-400">
               I started on the web with Angular and Vue, then moved to mobile – and fell in love with React Native.
-              In my free time I build apps that solve my own everyday problems and take them all the way: design,
-              code, animations, testing and App Store release. Outside of code I&apos;m a graffiti artist, which is
-              probably why I care so much about colors and details.
+              I like owning a feature end to end: from business requirements and solution design to implementation,
+              API integration and debugging. In my free time I build apps that solve my own everyday problems and take
+              them all the way to the App Store. Outside of code I&apos;m into graffiti, e-sports and AI.
             </p>
           </div>
         </section>
@@ -260,9 +320,7 @@ export default function Page() {
                   </div>
                 </div>
                 <div className={`flex justify-center ${i % 2 ? "md:order-1" : ""}`}>
-                  <div className={`phone w-[230px] ${p.glow}`}>
-                    <video src={p.video} poster={p.poster} autoPlay muted loop playsInline preload="none" />
-                  </div>
+                  <Carousel images={p.screens} name={p.name} glow={p.glow} />
                 </div>
               </article>
             ))}
@@ -274,11 +332,24 @@ export default function Page() {
           <h2 className="reveal text-3xl font-bold tracking-tight md:text-4xl">Experience</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {EXPERIENCE.map((e) => (
-              <div key={e.company} className="reveal card rounded-3xl p-8">
+              <div key={e.company} className="reveal card flex flex-col rounded-3xl p-8">
                 <p className="text-sm text-zinc-500">{e.period}</p>
                 <h3 className="mt-2 text-xl font-semibold">{e.role}</h3>
-                <p className="text-zinc-400">{e.company}</p>
-                <p className="mt-4 leading-relaxed text-zinc-300">{e.text}</p>
+                <p className="text-zinc-300">{e.company}</p>
+                <p className="mt-1 text-sm" style={{ color: "var(--accent-soft)" }}>{e.project}</p>
+                <ul className="mt-5 space-y-3 text-[15px] leading-relaxed text-zinc-400">
+                  {e.points.map((pt) => (
+                    <li key={pt} className="flex gap-3">
+                      <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-zinc-500" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+                <ul className="mt-6 flex flex-wrap gap-2 pt-1">
+                  {e.tags.map((t) => (
+                    <li key={t} className="pill rounded-full px-3 py-1 text-xs font-medium text-zinc-300">{t}</li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
