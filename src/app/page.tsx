@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const BASE = "/blaze-sebastian";
 
@@ -87,6 +87,23 @@ const STACK = [
   { name: "Figma", icon: `${DEVICON}/figma-original.svg` },
 ];
 
+const BEAM_STOPS: [string, string, string][] = [
+  ["#5a140c", "#b8321c", "#e0582a"],
+  ["#7a1d10", "#d9462a", "#f07a3a"],
+  ["#8a2a12", "#e8642f", "#f7a24a"],
+  ["#6e1c0e", "#cf4a26", "#f39042"],
+  ["#922f14", "#ee7a36", "#fbc35a"],
+  ["#7c2410", "#e05a2c", "#f6a347"],
+  ["#5c160b", "#c23d20", "#ea6f34"],
+];
+const BEAMS = BEAM_STOPS.map(([dark, mid, light], i) => ({
+  left: `${i * 13}%`,
+  width: `${10 + (i % 3) * 3}%`,
+  bg: `linear-gradient(90deg, ${dark} 0%, ${mid} 38%, ${light} 50%, ${mid} 62%, ${dark} 100%)`,
+  delay: -i * 2.3,
+  dur: 14 + (i % 4) * 3,
+}));
+
 function GithubIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -120,6 +137,14 @@ function AppleIcon({ className = "h-4 w-4" }: { className?: string }) {
 }
 
 export default function Page() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     const els = document.querySelectorAll(".reveal");
     const io = new IntersectionObserver(
@@ -140,7 +165,7 @@ export default function Page() {
     <div id="top" className="relative overflow-x-hidden">
       {/* NAV */}
       <header className="fixed inset-x-0 top-4 z-50 px-4">
-        <nav className="nav-glass mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3">
+        <nav className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3 transition-all duration-300 ${scrolled ? "nav-glass" : "border border-transparent"}`}>
           <div className="flex items-center gap-8">
             <a href="#top" aria-label="Sebastian Blaze home" className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 text-sm font-bold tracking-tight">
               SB
@@ -165,36 +190,43 @@ export default function Page() {
 
       <main>
         {/* HERO */}
-        <section className="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-6 pb-16 pt-32 md:grid-cols-2">
-          <div>
-            <span className="pill inline-block rounded-full px-3.5 py-1 text-xs font-medium uppercase tracking-[0.14em] text-zinc-300">
+        <section className="hero relative flex min-h-screen items-center overflow-hidden">
+          <div className="beams" aria-hidden="true">
+            {BEAMS.map((b, i) => (
+              <span
+                key={i}
+                className="beam"
+                style={{
+                  left: b.left,
+                  width: b.width,
+                  background: b.bg,
+                  animationDelay: `${b.delay}s`,
+                  animationDuration: `${b.dur}s`,
+                }}
+              />
+            ))}
+          </div>
+          <div className="hero-fade" aria-hidden="true" />
+          <div className="grain" aria-hidden="true" />
+
+          <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-16 pt-32">
+            <span className="pill inline-block rounded-full px-3 py-1 text-[13px] font-medium uppercase tracking-[0.12em] text-zinc-200">
               React Native Developer
             </span>
-            <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
-              Hi, I am <br />Sebastian Blaze<span style={{ color: "var(--accent)" }}>.</span>
+            <h1 className="mt-5 max-w-xl text-5xl font-bold leading-[1.08] tracking-[-0.03em] md:text-[64px]">
+              Hi, I am Sebastian Blaze
             </h1>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-400">
+            <p className="mt-5 max-w-lg text-lg leading-snug text-zinc-300">
               Mobile developer from Wrocław building React Native apps – from fintech banking to my own
               apps shipped on the App Store.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-4">
               <a href="#contact" className="btn-primary rounded-full px-7 py-3 font-semibold">
                 Work with me
               </a>
               <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" className="btn-ghost rounded-full px-7 py-3 font-semibold">
                 LinkedIn
               </a>
-            </div>
-          </div>
-
-          <div className="relative flex h-[440px] items-center justify-center md:h-[520px]">
-            <div className="absolute left-[8%] top-10 h-72 w-72 rounded-full bg-green-500/20 blur-3xl" />
-            <div className="absolute bottom-6 right-[6%] h-72 w-72 rounded-full bg-rose-500/20 blur-3xl" />
-            <div className="float phone relative z-10 w-[165px] sm:w-[200px] md:w-[220px]" style={{ ["--r" as string]: "-6deg" }}>
-              <video src={PROJECTS[0].video} poster={PROJECTS[0].poster} autoPlay muted loop playsInline />
-            </div>
-            <div className="float-delayed phone relative z-20 -ml-8 mt-24 w-[165px] sm:w-[200px] md:w-[220px]" style={{ ["--r" as string]: "6deg" }}>
-              <video src={PROJECTS[1].video} poster={PROJECTS[1].poster} autoPlay muted loop playsInline />
             </div>
           </div>
         </section>
