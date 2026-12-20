@@ -1,306 +1,349 @@
 "use client";
 
-import Image from "next/image";
-import React, { useRef, useEffect, useState } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import MacbookTerminal from "./components/macbookTerminal";
+import { useEffect } from "react";
+
+const BASE = "/blaze-sebastian";
+
+const LINKS = {
+  linkedin: "https://www.linkedin.com/in/sebastian-b%C5%82a%C5%BCejewski/",
+  github: "https://github.com/smootny/",
+  x: "https://x.com/blazejewski_dev",
+  cv: `${BASE}/assets/files/sebastian_blazejewski.pdf`,
+};
+
+type Project = {
+  name: string;
+  tagline: string;
+  description: string;
+  icon: string;
+  video: string;
+  poster: string;
+  tags: string[];
+  appStore?: string;
+  code: string;
+  glow: "glow-green" | "glow-coral";
+  accent: string;
+};
+
+const PROJECTS: Project[] = [
+  {
+    name: "Training Tools",
+    tagline: "Water, notes, diet & progress",
+    description:
+      "All the small tools I wanted at the gym in one app: stopwatch with laps, hydration goal with progress chart, calorie counter, workout notes, personal bests and a before/after photo slider. No sign-up – your data stays on your phone.",
+    icon: `${BASE}/assets/icons/training-tools.png`,
+    video: `${BASE}/assets/videos/training-tools.mp4`,
+    poster: `${BASE}/assets/videos/training-tools.jpg`,
+    tags: ["React Native", "TypeScript", "AsyncStorage", "Animated API"],
+    appStore: "https://apps.apple.com/app/id6754339713",
+    code: "https://github.com/smootny/TrainingTools",
+    glow: "glow-green",
+    accent: "#22c55e",
+  },
+  {
+    name: "Who Pays?!",
+    tagline: "A fun decision-making game",
+    description:
+      "The bill comes and nobody moves. Everyone puts a finger on the screen, the countdown starts and the app picks who pays. Multi-touch, Lottie animations and four themes to choose from.",
+    icon: `${BASE}/assets/icons/who-pays.png`,
+    video: `${BASE}/assets/videos/who-pays.mp4`,
+    poster: `${BASE}/assets/videos/who-pays.jpg`,
+    tags: ["React Native", "Expo", "TypeScript", "Lottie"],
+    appStore: "", // TODO: paste the App Store link for Who Pays?!
+    code: "https://github.com/smootny/WhoPays",
+    glow: "glow-coral",
+    accent: "#ff5a5f",
+  },
+];
+
+const EXPERIENCE = [
+  {
+    role: "React Native Developer",
+    company: "Efigence",
+    period: "2025 – 2026",
+    text: "Mobile banking app for a fintech client – React Native and TypeScript in a regulated, security-first environment.",
+  },
+  {
+    role: "Frontend Developer",
+    company: "Atos / Eviden",
+    period: "2021 – 2025",
+    text: "Enterprise web applications built with Angular and Vue for international clients.",
+  },
+];
+
+const DEVICON = `${BASE}/assets/stack`;
+const STACK = [
+  { name: "React Native", icon: `${DEVICON}/react-original.svg` },
+  { name: "TypeScript", icon: `${DEVICON}/typescript-original.svg` },
+  { name: "JavaScript", icon: `${DEVICON}/javascript-original.svg` },
+  { name: "Next.js", icon: `${DEVICON}/nextjs-original.svg`, invert: true },
+  { name: "Angular", icon: `${DEVICON}/angular-original.svg` },
+  { name: "Vue.js", icon: `${DEVICON}/vuejs-original.svg` },
+  { name: "Tailwind CSS", icon: `${DEVICON}/tailwindcss-original.svg` },
+  { name: "Node.js", icon: `${DEVICON}/nodejs-original.svg` },
+  { name: "Jest", icon: `${DEVICON}/jest-plain.svg` },
+  { name: "Xcode", icon: `${DEVICON}/xcode-original.svg` },
+  { name: "Git", icon: `${DEVICON}/git-original.svg` },
+  { name: "Figma", icon: `${DEVICON}/figma-original.svg` },
+];
+
+function GithubIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+    </svg>
+  );
+}
+
+function LinkedinIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" />
+    </svg>
+  );
+}
+
+function XIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z" />
+    </svg>
+  );
+}
+
+function AppleIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M16.37 12.73c-.03-2.6 2.13-3.86 2.22-3.92-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.82 0-2.07-.92-3.4-.89-1.75.03-3.36 1.02-4.26 2.58-1.82 3.15-.46 7.82 1.3 10.38.87 1.25 1.9 2.65 3.25 2.6 1.31-.05 1.8-.84 3.38-.84 1.58 0 2.02.84 3.4.82 1.4-.03 2.29-1.27 3.15-2.53.99-1.45 1.4-2.86 1.42-2.93-.03-.01-2.73-1.05-2.77-4.17ZM13.78 5.1c.72-.87 1.2-2.08 1.07-3.29-1.04.04-2.29.69-3.03 1.56-.67.77-1.25 2-1.09 3.19 1.15.09 2.33-.59 3.05-1.46Z" />
+    </svg>
+  );
+}
 
 export default function Page() {
-  const containerRef = useRef(null);
-  const [isDownloaded, setIsDownloaded] = useState(false);
-  const socialIconsRef = useRef(null);
-
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    gsap.fromTo(
-      socialIconsRef.current,
-      { scale: 1, rotation: 0 },
-      {
-        scale: 1.2,
-        rotation: 5,
-        yoyo: true,
-        repeat: 3,
-        duration: 0.2,
-        ease: "power1.inOut",
-        stagger: 0.15,
-      }
+    const els = document.querySelectorAll(".reveal");
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.15 }
     );
-
-    const sections = gsap.utils.toArray(".panel");
-
-    const scrollTween = gsap.to(sections, {
-      xPercent: -100 * (sections.length - 1),
-      ease: "none",
-      scrollTrigger: {
-        trigger: containerRef.current, 
-        pin: true,
-        scrub: 0.1,
-        end: "+=3000",
-      },
-    });
-
-    ["red", "gray", "purple", "green"].forEach((triggerClass, i) => {
-      ScrollTrigger.create({
-        trigger: "." + triggerClass,
-        containerAnimation: scrollTween,
-        start: "left 30%",
-        end: i === 3 ? "right right" : "right 30%",
-        markers: false,
-        onToggle: (self) => {
-          gsap.to(".marker-" + (i + 1), {
-            duration: 0.25,
-            autoAlpha: self.isActive ? 1 : 0,
-          });
-        },
-      });
-    });
-
-    return () => {
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-      gsap.killTweensOf(sections);
-    };
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
 
   return (
-    <div>
-      <div className="description">
-        <div className="hero-section">
-        <h1 className="font-orbitron">
-            SEBASTIAN BLAZE
-            <code className="font-alumni">FRONTEND DEVELOPER</code>
-        </h1>
-          <p className="phone-paragraph">
-          I am an indie front-end developer trying to solve my daily problems with projects I build.
-          </p>
-        <div className="tech-stack flex items-center justify-center py-6" ref={socialIconsRef}>
-  <a href="https://www.linkedin.com/in/sebastian-b%C5%82a%C5%BCejewski/" target="_blank" rel="noopener noreferrer">
-    <Image 
-      src="/blaze-sebastian/assets/images/linkedin.png" 
-      alt="LinkedIn Profile"
-      width={40}
-      height={40}
-      className="tech-icon transition-transform hover:scale-110 animate-fadeInUp"
-    />
-  </a>
-
-  <a href="https://github.com/smootny/" target="_blank" rel="noopener noreferrer">
-    <Image 
-      src="/blaze-sebastian/assets/images/github.png" 
-      alt="GitHub Profile" 
-      width={40}
-      height={40}
-      className="tech-icon transition-transform hover:scale-110 animate-fadeInUp"
-    />
-  </a>
-
-  <a href="https://x.com/blazejewski_dev" target="_blank" rel="noopener noreferrer">
-    <Image 
-      src="/blaze-sebastian/assets/images/twitter.png" 
-      alt="Twitter Profile"
-      width={40}
-      height={40}
-      className="tech-icon transition-transform hover:scale-110 animate-fadeInUp"
-    />
-  </a>
-      </div>
-        </div>
-      </div>
-      <div className="container" ref={containerRef}>
-      <div className="container" ref={containerRef}>
-  <section className="panel project1 flex items-center justify-center p-10">
-    <div className="flex flex-col items-center justify-center text-center w-full max-w-5xl">
-      <h2 className="font-orbitron text-white text-5xl md:text-7xl phone-font uppercase">
-        SIDE PROJECTS
-      </h2>
-      <code className="font-alumni text-black text-2xl md:text-4xl font-bold phone-description mt-6">
-        Projects I actually build, maintain and use.
-      </code>
-    </div>
-  </section>
-
-  <section className="panel project2 flex items-center justify-center p-10">
-    <div className="flex flex-col md:flex-row items-center w-full max-w-5xl">
-      <div className="flex flex-col items-center md:items-start text-center md:text-left gap-6 md:w-1/2 text-container">
-        <h2 className="font-orbitron text-white text-4xl phone-font">Training Tools</h2>
-
-        <code className="font-alumni text-black text-2xl font-bold phone-description">
-          Training Tools - simple tools for daily training and diet use.
-        </code>
-
-        <div className="tech-stack flex items-center gap-4">
-          <Image
-            src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg"
-            alt="Angular"
-            width={40}
-            height={40}
-            className="tech-icon"
-          />
-
-          <Image
-            src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg"
-            alt="TypeScript"
-            width={40}
-            height={40}
-            className="tech-icon"
-          />
-
-          <Image
-            src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original-wordmark.svg"
-            alt="CSS3"
-            width={40}
-            height={40}
-            className="tech-icon"
-          />
-          <Image
-            className="code-img tech-icon transition-transform hover:scale-110 ml-10"
-            src="/blaze-sebastian/assets/images/kodQR.png"
-            alt="Code Button"
-            width={150}
-            height={150}
-          />
-        </div>
-
-        <div className="flex justify-center items-center gap-4 py-6">
-          <p className="font-orbitron">Source Code:</p>
-
-          <a
-            href="https://github.com/smootny/TrainingTools"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="code-img tech-icon transition-transform hover:scale-110"
-              src="/blaze-sebastian/assets/images/code.png"
-              alt="Code Button"
-              width={35}
-              height={35}
-            />
-          </a>
-      
-        </div>
-      </div>
-
-      <div className="md:w-1/2 flex justify-center mt-6 md:mt-0 phone-container w-[350px] h-[650px] object-cover">
-        <Image
-          src="/blaze-sebastian/assets/gifs/flex_flow_freeze.gif"
-          alt="Training Tools preview"
-          width={350}
-          height={300}
-          className="rounded-lg shadow-lg border-gif"
-        />
-      </div>
-    </div>
-  </section>
-
-  <section className="panel project3 flex items-center justify-center p-10">
-    <div className="flex flex-col md:flex-row items-center w-full max-w-5xl">
-      <div className="flex flex-col items-center md:items-start text-center md:text-left gap-6 md:w-1/2 text-container">
-        <h2 className="font-orbitron text-white text-4xl phone-font">Who Pays?!</h2>
-
-        <code className="font-alumni text-black text-2xl font-bold phone-description">
-          Who Pays?! - a fun decision-making game.
-        </code>
-
-        <div className="tech-stack flex items-center gap-4">
-          <Image
-            src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg"
-            alt="React"
-            width={40}
-            height={40}
-            className="tech-icon"
-          />
-
-          <Image
-            src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg"
-            alt="TypeScript"
-            width={40}
-            height={40}
-            className="tech-icon"
-          />
-
-          <Image
-            src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original-wordmark.svg"
-            alt="CSS3"
-            width={40}
-            height={40}
-            className="tech-icon"
-          />
-          <Image
-            className="code-img tech-icon transition-transform hover:scale-110 ml-10"
-            src="/blaze-sebastian/assets/images/kodQR2.png"
-            alt="Code Button"
-            width={150}
-            height={150}
-          />
-        </div>
-
-        <div className="flex justify-center items-center gap-4 py-6">
-          <p className="font-orbitron">Source Code:</p>
-
-          <a
-            href="https://github.com/smootny/WhoPays"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="code-img tech-icon transition-transform hover:scale-110"
-              src="/blaze-sebastian/assets/images/code.png"
-              alt="Code Button"
-              width={35}
-              height={35}
-            />
-          </a>
-        </div>
-      </div>
-
-      <div className="md:w-1/2 flex justify-center mt-6 md:mt-0 phone-container w-[350px] h-[650px] object-cover">
-        <Image
-          src="/blaze-sebastian/assets/gifs/who_pays.gif"
-          alt="Who Pays preview"
-          width={350}
-          height={300}
-          className="rounded-lg shadow-lg border-gif"
-        />
-      </div>
-    </div>
-  </section>
-</div>
-</div>
-      <div className="final flex flex-col items-end text-center gap-6 p-10">
-  <div className="flex flex-col items-center text-center space-y-6 py-10 gap-6 skills-container">
-  <h1 className="font-orbitron text-4xl text-white">My Skills?</h1>
-  <div className="w-full max-w-4xl">
-    <MacbookTerminal />
-  </div>
- <div className="fixed top-4 left-4 z-50 flex items-center face-icon-container">
-  <Image 
-    src="/blaze-sebastian/assets/images/face.svg"
-    alt="Profile Icon"
-    width={50}
-    height={50}
-    className="face-icon"
-  />
-  <div className="bg-gray-800 text-white px-4 py-2 rounded-lg shadow-md bubble left">
-          {isDownloaded ? (
-            <p className="text-white font-semibold px-6 py-2">Thank you! 😊 🤙</p>
-          ) : (
-            <a href="/blaze-sebastian/assets/files/sebastian_blazejewski.pdf" target="_blank" download onClick={() => setIsDownloaded(true)}>
-              <button className="glass text-black border border-gray-800 px-4 py-2 uppercase rounded-lg transition-all duration-300 ease-in-out transform hover:scale-105 hover:bg-gradient-to-r from-black to-black shadow-lg hover:text-white">
-                Download CV 📄
-              </button>
+    <div id="top" className="relative overflow-x-hidden">
+      {/* NAV */}
+      <header className="fixed inset-x-0 top-4 z-50 px-4">
+        <nav className="nav-glass mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3">
+          <div className="flex items-center gap-8">
+            <a href="#top" aria-label="Sebastian Blaze home" className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 text-sm font-bold tracking-tight">
+              SB
             </a>
-          )}
+            <ul className="hidden items-center gap-7 text-sm text-zinc-300 md:flex">
+              <li><a className="hover:text-white" href="#projects">Projects</a></li>
+              <li><a className="hover:text-white" href="#experience">Experience</a></li>
+              <li><a className="hover:text-white" href="#stack">Stack</a></li>
+              <li><a className="hover:text-white" href="#contact">Contact</a></li>
+            </ul>
+          </div>
+          <div className="flex items-center gap-4">
+            <a href={LINKS.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className="text-zinc-300 hover:text-white">
+              <GithubIcon />
+            </a>
+            <a href={LINKS.cv} download className="btn-ghost rounded-full px-4 py-1.5 text-sm font-medium">
+              Resume
+            </a>
+          </div>
+        </nav>
+      </header>
+
+      <main>
+        {/* HERO */}
+        <section className="mx-auto grid min-h-screen max-w-6xl items-center gap-12 px-6 pb-16 pt-32 md:grid-cols-2">
+          <div>
+            <span className="pill inline-block rounded-full px-3.5 py-1 text-xs font-medium uppercase tracking-[0.14em] text-zinc-300">
+              React Native Developer
+            </span>
+            <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
+              Hi, I am <br />Sebastian Blaze<span style={{ color: "var(--accent)" }}>.</span>
+            </h1>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-zinc-400">
+              Mobile developer from Wrocław building React Native apps – from fintech banking to my own
+              apps shipped on the App Store.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <a href="#contact" className="btn-primary rounded-full px-7 py-3 font-semibold">
+                Work with me
+              </a>
+              <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" className="btn-ghost rounded-full px-7 py-3 font-semibold">
+                LinkedIn
+              </a>
+            </div>
+          </div>
+
+          <div className="relative flex h-[440px] items-center justify-center md:h-[520px]">
+            <div className="absolute left-[8%] top-10 h-72 w-72 rounded-full bg-green-500/20 blur-3xl" />
+            <div className="absolute bottom-6 right-[6%] h-72 w-72 rounded-full bg-rose-500/20 blur-3xl" />
+            <div className="float phone relative z-10 w-[165px] sm:w-[200px] md:w-[220px]" style={{ ["--r" as string]: "-6deg" }}>
+              <video src={PROJECTS[0].video} poster={PROJECTS[0].poster} autoPlay muted loop playsInline />
+            </div>
+            <div className="float-delayed phone relative z-20 -ml-8 mt-24 w-[165px] sm:w-[200px] md:w-[220px]" style={{ ["--r" as string]: "6deg" }}>
+              <video src={PROJECTS[1].video} poster={PROJECTS[1].poster} autoPlay muted loop playsInline />
+            </div>
+          </div>
+        </section>
+
+        {/* ABOUT */}
+        <section className="reveal mx-auto max-w-6xl px-6 py-20">
+          <div className="grid gap-10 md:grid-cols-2">
+            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">From idea to the App Store</h2>
+            <p className="text-lg leading-relaxed text-zinc-400">
+              I started on the web with Angular and Vue, then moved to mobile – and fell in love with React Native.
+              In my free time I build apps that solve my own everyday problems and take them all the way: design,
+              code, animations, testing and App Store release. Outside of code I&apos;m a graffiti artist, which is
+              probably why I care so much about colors and details.
+            </p>
+          </div>
+        </section>
+
+        {/* PROJECTS */}
+        <section id="projects" className="mx-auto max-w-6xl scroll-mt-28 px-6 py-20">
+          <div className="reveal mb-12">
+            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Shipped to the App Store</h2>
+            <p className="mt-3 text-zinc-400">Side projects I actually build, maintain and use.</p>
+          </div>
+
+          <div className="space-y-10">
+            {PROJECTS.map((p, i) => (
+              <article key={p.name} className="reveal card grid items-center gap-10 overflow-hidden rounded-3xl p-8 md:grid-cols-[1.3fr_1fr] md:p-12">
+                <div className={i % 2 ? "md:order-2" : ""}>
+                  <div className="flex items-center gap-4">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.icon} alt={`${p.name} app icon`} className="h-16 w-16 rounded-2xl shadow-lg" />
+                    <div>
+                      <h3 className="text-2xl font-bold">{p.name}</h3>
+                      <p className="text-sm text-zinc-400">{p.tagline}</p>
+                    </div>
+                  </div>
+                  <p className="mt-6 leading-relaxed text-zinc-300">{p.description}</p>
+                  <ul className="mt-6 flex flex-wrap gap-2">
+                    {p.tags.map((t) => (
+                      <li key={t} className="pill rounded-full px-3 py-1 text-xs font-medium text-zinc-300">
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-8 flex flex-wrap gap-3">
+                    {p.appStore ? (
+                      <a href={p.appStore} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-200">
+                        <AppleIcon /> App Store
+                      </a>
+                    ) : null}
+                    <a href={p.code} target="_blank" rel="noopener noreferrer" className="btn-ghost inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold">
+                      <GithubIcon className="h-4 w-4" /> Source code
+                    </a>
+                  </div>
+                </div>
+                <div className={`flex justify-center ${i % 2 ? "md:order-1" : ""}`}>
+                  <div className={`phone w-[230px] ${p.glow}`}>
+                    <video src={p.video} poster={p.poster} autoPlay muted loop playsInline preload="none" />
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* EXPERIENCE */}
+        <section id="experience" className="mx-auto max-w-6xl scroll-mt-28 px-6 py-20">
+          <h2 className="reveal text-3xl font-bold tracking-tight md:text-4xl">Experience</h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {EXPERIENCE.map((e) => (
+              <div key={e.company} className="reveal card rounded-3xl p-8">
+                <p className="text-sm text-zinc-500">{e.period}</p>
+                <h3 className="mt-2 text-xl font-semibold">{e.role}</h3>
+                <p className="text-zinc-400">{e.company}</p>
+                <p className="mt-4 leading-relaxed text-zinc-300">{e.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* STACK MARQUEE */}
+        <section id="stack" className="scroll-mt-28 py-20">
+          <div className="reveal mx-auto max-w-6xl px-6">
+            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">My stack</h2>
+            <p className="mt-3 text-zinc-400">Tools I use every day to ship fast and reliable apps.</p>
+          </div>
+          <div className="marquee-mask mt-12 overflow-hidden">
+            <ul className="marquee">
+              {[...STACK, ...STACK].map((s, i) => (
+                <li key={i} className="mx-8 flex items-center gap-3 whitespace-nowrap text-lg font-medium text-zinc-400" aria-hidden={i >= STACK.length}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.icon} alt="" className={`h-9 w-9 ${s.invert ? "invert" : ""}`} />
+                  {s.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* CONTACT */}
+        <section id="contact" className="mx-auto max-w-6xl scroll-mt-28 px-6 py-20">
+          <div className="reveal card flex flex-col items-start justify-between gap-8 rounded-3xl p-10 md:flex-row md:items-center md:p-12">
+            <div>
+              <h2 className="text-2xl font-bold md:text-3xl">Get in touch</h2>
+              <p className="mt-3 max-w-xl text-zinc-400">
+                Open to new React Native roles – remote or in Wrocław. Grab my resume or drop me a message on LinkedIn.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <a href={LINKS.cv} download className="btn-primary rounded-full px-7 py-3 font-semibold">
+                Download CV
+              </a>
+              <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" className="btn-ghost rounded-full px-7 py-3 font-semibold">
+                Message me
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* FOLLOW */}
+        <section className="reveal mx-auto max-w-6xl px-6 pb-24 pt-8 text-center">
+          <h2 className="text-2xl font-bold">Follow me on</h2>
+          <div className="mt-8 flex justify-center gap-5">
+            {[
+              { href: LINKS.github, label: "GitHub", Icon: GithubIcon },
+              { href: LINKS.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
+              { href: LINKS.x, label: "X", Icon: XIcon },
+            ].map(({ href, label, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="card flex h-24 w-24 items-center justify-center rounded-2xl text-zinc-200 transition hover:-translate-y-1 hover:text-white"
+              >
+                <Icon className="h-8 w-8" />
+              </a>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-white/5">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-6 py-8 text-sm text-zinc-500 md:flex-row md:items-center">
+          <p>© {new Date().getFullYear()} Sebastian Blaze. All rights reserved.</p>
+          <p>Built with Next.js & Tailwind CSS</p>
         </div>
-</div>
-  <p className="glass">Feel free to reach me out, you can download my resume in the left top corner! See you! 🤞</p>
-  <p className="font-alumni text-gray-400 py-4 text-md phone-copy-rights">
-    &copy; 2025 Sebastian Blaze. <br />
-    <code className="font-alumni">All rights reserved.</code>
-  </p>
-</div>
-</div>
-  </div>
+      </footer>
+    </div>
   );
 }
