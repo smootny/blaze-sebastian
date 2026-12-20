@@ -87,23 +87,6 @@ const STACK = [
   { name: "Figma", icon: `${DEVICON}/figma-original.svg` },
 ];
 
-const BEAM_STOPS: [string, string, string][] = [
-  ["#5a140c", "#b8321c", "#e0582a"],
-  ["#7a1d10", "#d9462a", "#f07a3a"],
-  ["#8a2a12", "#e8642f", "#f7a24a"],
-  ["#6e1c0e", "#cf4a26", "#f39042"],
-  ["#922f14", "#ee7a36", "#fbc35a"],
-  ["#7c2410", "#e05a2c", "#f6a347"],
-  ["#5c160b", "#c23d20", "#ea6f34"],
-];
-const BEAMS = BEAM_STOPS.map(([dark, mid, light], i) => ({
-  left: `${i * 13}%`,
-  width: `${10 + (i % 3) * 3}%`,
-  bg: `linear-gradient(90deg, ${dark} 0%, ${mid} 38%, ${light} 50%, ${mid} 62%, ${dark} 100%)`,
-  delay: -i * 2.3,
-  dur: 14 + (i % 4) * 3,
-}));
-
 function GithubIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -191,20 +174,14 @@ export default function Page() {
       <main>
         {/* HERO */}
         <section className="hero relative flex min-h-screen items-center overflow-hidden">
-          <div className="beams" aria-hidden="true">
-            {BEAMS.map((b, i) => (
-              <span
-                key={i}
-                className="beam"
-                style={{
-                  left: b.left,
-                  width: b.width,
-                  background: b.bg,
-                  animationDelay: `${b.delay}s`,
-                  animationDuration: `${b.dur}s`,
-                }}
-              />
-            ))}
+          <div className="cobalt" aria-hidden="true">
+            <span className="orb orb-1" />
+            <span className="orb orb-2" />
+            <span className="orb orb-3" />
+            <div className="horizon">
+              <div className="horizon-shine" />
+            </div>
+            <div className="grid-lines" />
           </div>
           <div className="hero-fade" aria-hidden="true" />
           <div className="grain" aria-hidden="true" />

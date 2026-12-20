@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --accent: #c8402a;
+  --accent: #2f5bff;
   --accent-2: #ff5a5f;
   --text: #f4f4f5;
   --muted: #a1a1aa;
@@ -25,7 +25,7 @@ body {
 }
 
 ::selection {
-  background: rgba(200, 64, 42, 0.45);
+  background: rgba(47, 91, 255, 0.45);
 }
 
 /* glass navigation */
@@ -47,12 +47,12 @@ body {
 .btn-primary {
   background: var(--accent);
   color: #fff;
-  box-shadow: 0 12px 34px -6px rgba(200, 64, 42, 0.6);
+  box-shadow: 0 12px 34px -6px rgba(47, 91, 255, 0.65);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 44px -6px rgba(200, 64, 42, 0.8);
+  box-shadow: 0 16px 44px -6px rgba(47, 91, 255, 0.85);
 }
 
 .btn-ghost {
@@ -148,58 +148,105 @@ body {
   .reveal { opacity: 1; transform: none; transition: none; }
 }
 
-/* ---------- HERO: animated light beams ---------- */
-.hero { background: #0b0b0b; }
+/* ---------- HERO: cobalt aurora + planet horizon ---------- */
+.hero { background: #04060f; }
 
-.beams {
+.cobalt {
   position: absolute;
-  top: -45%;
-  right: -35%;
-  width: 115%;
-  height: 190%;
-  transform: rotate(-42deg);
-  transform-origin: center;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 85%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, #000 25%, #000 75%, transparent 100%);
-  mask-composite: intersect;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 28%, #000 72%, transparent 100%);
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.beam {
+.orb {
   position: absolute;
-  top: 0;
-  height: 100%;
-  opacity: 0.92;
-  filter: blur(1.5px) saturate(1.1);
-  box-shadow: 0 0 60px 6px rgba(230, 90, 40, 0.35);
-  animation-name: beam-drift;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  will-change: transform, opacity;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.75;
+  will-change: transform;
+}
+.orb-1 {
+  width: 55vw; height: 55vw; max-width: 820px; max-height: 820px;
+  right: -12%; top: -22%;
+  background: radial-gradient(circle at 40% 40%, #1f4dff 0%, #0b2a9e 45%, transparent 70%);
+  animation: orb-a 18s ease-in-out infinite;
+}
+.orb-2 {
+  width: 40vw; height: 40vw; max-width: 600px; max-height: 600px;
+  right: 18%; top: 30%;
+  background: radial-gradient(circle, #0a3cff 0%, #062a8a 50%, transparent 72%);
+  opacity: 0.55;
+  animation: orb-b 22s ease-in-out infinite;
+}
+.orb-3 {
+  width: 28vw; height: 28vw; max-width: 420px; max-height: 420px;
+  right: 6%; top: 18%;
+  background: radial-gradient(circle, #4dc3ff 0%, #1a6dff 45%, transparent 70%);
+  opacity: 0.45;
+  animation: orb-c 16s ease-in-out infinite;
+}
+@keyframes orb-a { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-6%, 8%) scale(1.08); } }
+@keyframes orb-b { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(8%, -6%) scale(0.92); } }
+@keyframes orb-c { 0%,100% { transform: translate(0,0); } 33% { transform: translate(-10%, 6%); } 66% { transform: translate(6%, 10%); } }
+
+/* giant planet edge rising from bottom-right */
+.horizon {
+  position: absolute;
+  width: 150vw;
+  height: 150vw;
+  max-width: 2200px;
+  max-height: 2200px;
+  left: 38%;
+  top: 58%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #02040b 62%, #061238 69%, #0d2fb8 70.4%, #6fa8ff 70.7%, transparent 71.2%);
+  box-shadow: 0 0 120px 30px rgba(31, 77, 255, 0.35);
+  animation: horizon-breathe 10s ease-in-out infinite;
+}
+.horizon-shine {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(140, 190, 255, 0.0) 250deg, rgba(160, 205, 255, 0.85) 300deg, rgba(140, 190, 255, 0) 340deg, transparent 360deg);
+  mask: radial-gradient(circle, transparent 69.6%, #000 70.3%, #000 70.9%, transparent 71.6%);
+  -webkit-mask: radial-gradient(circle, transparent 69.6%, #000 70.3%, #000 70.9%, transparent 71.6%);
+  filter: blur(2px);
+  animation: shine-spin 14s linear infinite;
+}
+@keyframes shine-spin { to { transform: rotate(360deg); } }
+@keyframes horizon-breathe {
+  0%,100% { box-shadow: 0 0 120px 30px rgba(31, 77, 255, 0.30); }
+  50%     { box-shadow: 0 0 180px 50px rgba(31, 77, 255, 0.45); }
 }
 
-@keyframes beam-drift {
-  0%, 100% { transform: translate3d(0, -3%, 0); opacity: 0.82; filter: blur(1.5px) brightness(0.95); }
-  50%      { transform: translate3d(1.2%, 3%, 0); opacity: 1;    filter: blur(2.5px) brightness(1.12); }
+/* faint perspective grid */
+.grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(120, 150, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 150, 255, 0.07) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 60% 55% at 70% 40%, #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 70% 40%, #000 0%, transparent 75%);
+  animation: grid-move 30s linear infinite;
 }
+@keyframes grid-move { to { background-position: 64px 64px, 64px 64px; } }
 
-/* dark fade on the left so text stays readable */
 .hero-fade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #0b0b0b 0%, rgba(11, 11, 11, 0.92) 28%, rgba(11, 11, 11, 0.35) 55%, transparent 75%),
-    linear-gradient(0deg, #050505 0%, transparent 22%);
+    linear-gradient(90deg, #04060f 0%, rgba(4, 6, 15, 0.85) 30%, rgba(4, 6, 15, 0.2) 60%, transparent 78%),
+    linear-gradient(0deg, #050505 0%, transparent 20%);
   pointer-events: none;
 }
 
-/* film grain */
 .grain {
   position: absolute;
   inset: -50%;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-  opacity: 0.16;
+  opacity: 0.12;
   mix-blend-mode: overlay;
   animation: grain 1.2s steps(6) infinite;
   pointer-events: none;
@@ -214,13 +261,12 @@ body {
 }
 
 @media (max-width: 768px) {
-  .beams { right: -90%; width: 170%; top: -30%; opacity: 0.75; }
-  .hero-fade {
-    background:
-      linear-gradient(180deg, rgba(11,11,11,0.2) 0%, rgba(11,11,11,0.85) 55%, #0b0b0b 100%);
-  }
+  .horizon { left: -10%; top: 62%; width: 230vw; height: 230vw; }
+  .orb-1 { width: 120vw; height: 120vw; right: -50%; }
+  .orb-2, .orb-3 { opacity: 0.35; }
+  .hero-fade { background: linear-gradient(180deg, rgba(4,6,15,0.3) 0%, rgba(4,6,15,0.75) 50%, rgba(4,6,15,0.4) 100%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .beam, .grain { animation: none; }
+  .orb, .horizon, .horizon-shine, .grid-lines, .grain { animation: none; }
 }
