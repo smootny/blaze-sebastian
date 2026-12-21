@@ -192,9 +192,9 @@ export default function Page() {
       <header className="fixed inset-x-0 top-4 z-50 px-4">
         <nav className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3 transition-all duration-300 ${scrolled || menuOpen ? "nav-glass" : "border border-transparent"}`}>
           <div className="flex items-center gap-8">
-            <a href="#top" aria-label="Sebastian Blaze home" className="block h-10 w-10 transition-transform hover:-rotate-6 hover:scale-110">
+            <a href="#top" aria-label="Sebastian Błażejewski home" className="block h-10 w-10 transition-transform hover:-rotate-6 hover:scale-110">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${BASE}/assets/icons/avatar.png`} alt="Sebastian Blaze avatar" className="h-10 w-10 object-contain" />
+              <img src={`${BASE}/assets/icons/avatar.png`} alt="Sebastian Błażejewski avatar" className="h-10 w-10 object-contain" />
             </a>
             <ul className="hidden items-center gap-7 text-sm text-zinc-300 md:flex">
               <li><a className="hover:text-white" href="#projects">Projects</a></li>
@@ -263,7 +263,7 @@ export default function Page() {
               React Native Developer
             </span>
             <h1 className="mt-5 max-w-xl text-5xl font-bold leading-[1.08] tracking-[-0.03em] md:text-[64px]">
-              Hi, I am Sebastian Blaze
+              Hi, I am Sebastian Błażejewski
             </h1>
             <p className="mt-5 max-w-lg text-lg leading-snug text-zinc-300">
               5+ years building web and mobile apps. Today I deliver mobile banking features in React Native
@@ -432,7 +432,7 @@ export default function Page() {
 
       <footer className="border-t border-white/5">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-6 py-8 text-sm text-zinc-500 md:flex-row md:items-center">
-          <p>© {new Date().getFullYear()} Sebastian Blaze. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Sebastian Błażejewski. All rights reserved.</p>
           <p>Built with Next.js & Tailwind CSS</p>
         </div>
       </footer>
