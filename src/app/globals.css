@@ -272,21 +272,12 @@ body {
   .orb, .horizon, .horizon-shine, .grid-lines, .grain { animation: none; }
 }
 
-.carousel-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #fff;
-  font-size: 22px;
-  line-height: 1;
-  backdrop-filter: blur(8px);
-  opacity: 0;
-  transition: opacity 0.2s ease;
+.screens-track {
+  animation: marquee linear infinite;
 }
-.carousel-frame:hover .carousel-btn { opacity: 1; }
-@media (hover: none) { .carousel-btn { display: none; } }
+.screens-track:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .screens-track { animation: none; }
+}

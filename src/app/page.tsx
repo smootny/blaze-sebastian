@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 const BASE = "/blaze-sebastian";
 
@@ -44,7 +44,7 @@ const PROJECTS: Project[] = [
     description:
       "Splitting the bill when paying separately is impossible? Pick a theme, everyone places a finger on the screen and a random picker animation decides who pays. Built with React Native and Expo, with Lottie animations and a fully custom design.",
     icon: `${BASE}/assets/icons/who-pays.png`,
-    screens: Array.from({ length: 5 }, (_, i) => `${BASE}/assets/screens/wp-${String(i + 1).padStart(2, "0")}.webp`),
+    screens: Array.from({ length: 7 }, (_, i) => `${BASE}/assets/screens/wp-${String(i + 1).padStart(2, "0")}.webp`),
     tags: ["React Native", "Expo", "TypeScript", "Lottie"],
     appStore: "", // TODO: paste the App Store link for Who Pays?!
     code: "https://github.com/smootny/WhoPays",
@@ -100,49 +100,30 @@ const STACK = [
   { name: "GitLab", icon: `${DEVICON}/gitlab-original.svg` },
 ];
 
-function Carousel({ images, name, glow }: { images: string[]; name: string; glow: string }) {
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const n = images.length;
-  useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setI((v) => (v + 1) % n), 3200);
-    return () => clearInterval(t);
-  }, [paused, n]);
-  const go = (d: number) => setI((v) => (v + d + n) % n);
-  const startX = useRef(0);
+function ScreenMarquee({ images, name, glow, reverse }: { images: string[]; name: string; glow: string; reverse?: boolean }) {
+  const loop = [...images, ...images];
   return (
-    <div
-      className="w-[240px] sm:w-[260px]"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onTouchStart={(e) => { startX.current = e.touches[0].clientX; setPaused(true); }}
-      onTouchEnd={(e) => {
-        const dx = e.changedTouches[0].clientX - startX.current;
-        if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
-        setPaused(false);
-      }}
-    >
-      <div className="carousel-frame relative overflow-hidden rounded-[28px]" style={{ boxShadow: `0 0 120px 8px ${glow}, 0 30px 60px -20px rgba(0,0,0,.8)` }}>
-        <div className="flex transition-transform duration-500 ease-out" style={{ transform: `translateX(-${i * 100}%)` }}>
-          {images.map((src, k) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} src={src} alt={`${name} – App Store screenshot ${k + 1}`} loading={k === 0 ? "eager" : "lazy"} className="aspect-[1290/2796] w-full shrink-0 object-cover" />
-          ))}
-        </div>
-        <button aria-label="Previous screenshot" onClick={() => go(-1)} className="carousel-btn left-2">‹</button>
-        <button aria-label="Next screenshot" onClick={() => go(1)} className="carousel-btn right-2">›</button>
-      </div>
-      <div className="mt-5 flex justify-center gap-1.5">
-        {images.map((_, k) => (
-          <button
-            key={k}
-            aria-label={`Show screenshot ${k + 1}`}
-            onClick={() => setI(k)}
-            className={`h-1.5 rounded-full transition-all ${k === i ? "w-6 bg-white" : "w-1.5 bg-white/30 hover:bg-white/60"}`}
-          />
+    <div className="marquee-mask relative w-full overflow-hidden py-6">
+      <div
+        className="pointer-events-none absolute left-1/2 top-1/2 h-3/4 w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+        style={{ background: glow }}
+      />
+      <ul
+        className="screens-track relative flex w-max gap-5"
+        style={{ animationDuration: `${images.length * 4.5}s`, animationDirection: reverse ? "reverse" : "normal" }}
+      >
+        {loop.map((src, k) => (
+          <li key={k} aria-hidden={k >= images.length} className="shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt={k < images.length ? `${name} – App Store screenshot ${k + 1}` : ""}
+              loading="lazy"
+              className="aspect-[1290/2796] w-[160px] rounded-[22px] object-cover shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)] ring-1 ring-white/10 sm:w-[185px]"
+            />
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
@@ -291,8 +272,8 @@ export default function Page() {
 
           <div className="space-y-10">
             {PROJECTS.map((p, i) => (
-              <article key={p.name} className="reveal card grid items-center gap-10 overflow-hidden rounded-3xl p-8 md:grid-cols-[1.3fr_1fr] md:p-12">
-                <div className={i % 2 ? "md:order-2" : ""}>
+              <article key={p.name} className="reveal card grid items-center gap-8 overflow-hidden rounded-3xl p-8 md:grid-cols-[1fr_1.25fr] md:p-12">
+                <div className={`min-w-0 ${i % 2 ? "md:order-2" : ""}`}>
                   <div className="flex items-center gap-4">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.icon} alt={`${p.name} app icon`} className="h-16 w-16 rounded-2xl shadow-lg" />
@@ -320,8 +301,8 @@ export default function Page() {
                     </a>
                   </div>
                 </div>
-                <div className={`flex justify-center ${i % 2 ? "md:order-1" : ""}`}>
-                  <Carousel images={p.screens} name={p.name} glow={p.glow} />
+                <div className={`-mx-8 min-w-0 md:mx-0 ${i % 2 ? "md:order-1" : ""}`}>
+                  <ScreenMarquee images={p.screens} name={p.name} glow={p.glow} reverse={i % 2 === 1} />
                 </div>
               </article>
             ))}
