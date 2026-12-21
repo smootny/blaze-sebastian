@@ -29,7 +29,7 @@ const PROJECTS: Project[] = [
     name: "Training Tools",
     tagline: "Water, notes, diet & progress",
     description:
-      "Stay on top of everyday workouts and habits: time your sets, track water intake, count calories, compare progress photos, write notes and save personal bests – with light/dark themes and EN/PL support. Migrated from an earlier Angular/Ionic app to a fully native React Native build for better performance.",
+      "Stay on top of everyday workouts and habits: time your sets, track water intake, count calories, compare progress photos, write notes and save personal bests. Light/dark themes and EN/PL support included. Migrated from an earlier Angular/Ionic app to a fully native React Native build for better performance.",
     icon: `${BASE}/assets/icons/training-tools.png`,
     screens: Array.from({ length: 9 }, (_, i) => `${BASE}/assets/screens/tt-${String(i + 1).padStart(2, "0")}.webp`),
     tags: ["React Native", "TypeScript", "AsyncStorage", "Animated API"],
@@ -57,12 +57,12 @@ const EXPERIENCE = [
   {
     role: "React Native Developer",
     company: "Efigence",
-    period: "06/2025 – Present",
+    period: "06/2025 - Present",
     project: "Riyad Bank · mobile banking app",
     points: [
-      "Own frontend delivery of complex banking features – from acceptance criteria, BRDs, UI designs and API contracts to implementation plans, component structures and Redux state flows.",
+      "Own frontend delivery of complex banking features, from acceptance criteria, BRDs, UI designs and API contracts to implementation plans, component structures and Redux state flows.",
       "Built AlFursan loyalty features: dynamic bonus banners, reward progress, card activation, membership journeys and a miles calculator with business-rule validation.",
-      "Delivered a manual income-entry fallback and referral-code support for credit card applications – dynamic forms, document uploads, resumable drafts and CMS feature flags.",
+      "Delivered a manual income-entry fallback and referral-code support for credit card applications: dynamic forms, document uploads, resumable drafts and CMS feature flags.",
       "Resolved SIT/UAT defects and production hotfixes across React Native components, Redux state, navigation flows and REST integrations.",
     ],
     tags: ["React Native", "TypeScript", "Redux", "REST APIs"],
@@ -70,7 +70,7 @@ const EXPERIENCE = [
   {
     role: "Frontend Developer",
     company: "Atos / Eviden",
-    period: "02/2021 – 06/2025",
+    period: "02/2021 - 06/2025",
     project: "Volkswagen Group · Recruitment Tracker",
     points: [
       "Volkswagen automotive infotainment app (~2.5 years): reusable Angular components and reactive data flows with NgRx and RxJS.",
@@ -117,7 +117,7 @@ function ScreenMarquee({ images, name, glow, reverse }: { images: string[]; name
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={src}
-              alt={k < images.length ? `${name} – App Store screenshot ${k + 1}` : ""}
+              alt={k < images.length ? `${name} App Store screenshot ${k + 1}` : ""}
               loading="lazy"
               className="aspect-[1290/2796] w-[160px] rounded-[22px] object-cover shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)] ring-1 ring-white/10 sm:w-[185px]"
             />
@@ -162,6 +162,7 @@ function AppleIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 export default function Page() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
@@ -189,7 +190,7 @@ export default function Page() {
     <div id="top" className="relative overflow-x-hidden">
       {/* NAV */}
       <header className="fixed inset-x-0 top-4 z-50 px-4">
-        <nav className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3 transition-all duration-300 ${scrolled ? "nav-glass" : "border border-transparent"}`}>
+        <nav className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3 transition-all duration-300 ${scrolled || menuOpen ? "nav-glass" : "border border-transparent"}`}>
           <div className="flex items-center gap-8">
             <a href="#top" aria-label="Sebastian Blaze home" className="block h-10 w-10 transition-transform hover:-rotate-6 hover:scale-110">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -209,8 +210,37 @@ export default function Page() {
             <a href={LINKS.cv} download className="btn-ghost rounded-full px-4 py-1.5 text-sm font-medium">
               Resume
             </a>
+            <button
+              type="button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+              className="flex h-9 w-9 flex-col items-center justify-center gap-1.5 rounded-full md:hidden"
+            >
+              <span className={`h-0.5 w-5 rounded bg-white transition ${menuOpen ? "translate-y-1 rotate-45" : ""}`} />
+              <span className={`h-0.5 w-5 rounded bg-white transition ${menuOpen ? "-translate-y-1 -rotate-45" : ""}`} />
+            </button>
           </div>
         </nav>
+        {menuOpen && (
+          <div className="nav-glass mx-auto mt-2 max-w-6xl rounded-2xl p-2 md:hidden">
+            {[
+              ["Projects", "#projects"],
+              ["Experience", "#experience"],
+              ["Stack", "#stack"],
+              ["Contact", "#contact"],
+            ].map(([label, href]) => (
+              <a
+                key={href}
+                href={href}
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-xl px-4 py-3 text-base text-zinc-200 hover:bg-white/5"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        )}
       </header>
 
       <main>
@@ -251,11 +281,11 @@ export default function Page() {
         </section>
 
         {/* ABOUT */}
-        <section className="reveal mx-auto max-w-6xl px-6 py-20">
+        <section className="reveal mx-auto max-w-6xl px-6 py-14 md:py-20">
           <div className="grid gap-10 md:grid-cols-2">
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">From idea to the App Store</h2>
             <p className="text-lg leading-relaxed text-zinc-400">
-              I started on the web with Angular and Vue, then moved to mobile – and fell in love with React Native.
+              I started on the web with Angular and Vue, then moved to mobile and fell in love with React Native.
               I like owning a feature end to end: from business requirements and solution design to implementation,
               API integration and debugging. In my free time I build apps that solve my own everyday problems and take
               them all the way to the App Store. Outside of code I&apos;m into graffiti, e-sports and AI.
@@ -264,7 +294,7 @@ export default function Page() {
         </section>
 
         {/* PROJECTS */}
-        <section id="projects" className="mx-auto max-w-6xl scroll-mt-28 px-6 py-20">
+        <section id="projects" className="mx-auto max-w-6xl scroll-mt-28 px-6 py-14 md:py-20">
           <div className="reveal mb-12">
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Shipped to the App Store</h2>
             <p className="mt-3 text-zinc-400">Side projects I actually build, maintain and use.</p>
@@ -272,7 +302,7 @@ export default function Page() {
 
           <div className="space-y-10">
             {PROJECTS.map((p, i) => (
-              <article key={p.name} className="reveal card grid items-center gap-8 overflow-hidden rounded-3xl p-8 md:grid-cols-[1fr_1.25fr] md:p-12">
+              <article key={p.name} className="reveal card grid items-center gap-8 overflow-hidden rounded-3xl p-6 sm:p-8 md:grid-cols-[1fr_1.25fr] md:p-12">
                 <div className={`min-w-0 ${i % 2 ? "md:order-2" : ""}`}>
                   <div className="flex items-center gap-4">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -301,7 +331,7 @@ export default function Page() {
                     </a>
                   </div>
                 </div>
-                <div className={`-mx-8 min-w-0 md:mx-0 ${i % 2 ? "md:order-1" : ""}`}>
+                <div className={`-mx-6 min-w-0 sm:-mx-8 md:mx-0 ${i % 2 ? "md:order-1" : ""}`}>
                   <ScreenMarquee images={p.screens} name={p.name} glow={p.glow} reverse={i % 2 === 1} />
                 </div>
               </article>
@@ -310,11 +340,11 @@ export default function Page() {
         </section>
 
         {/* EXPERIENCE */}
-        <section id="experience" className="mx-auto max-w-6xl scroll-mt-28 px-6 py-20">
+        <section id="experience" className="mx-auto max-w-6xl scroll-mt-28 px-6 py-14 md:py-20">
           <h2 className="reveal text-3xl font-bold tracking-tight md:text-4xl">Experience</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {EXPERIENCE.map((e) => (
-              <div key={e.company} className="reveal card flex flex-col rounded-3xl p-8">
+              <div key={e.company} className="reveal card flex flex-col rounded-3xl p-6 sm:p-8">
                 <p className="text-sm text-zinc-500">{e.period}</p>
                 <h3 className="mt-2 text-xl font-semibold">{e.role}</h3>
                 <p className="text-zinc-300">{e.company}</p>
@@ -338,7 +368,7 @@ export default function Page() {
         </section>
 
         {/* STACK MARQUEE */}
-        <section id="stack" className="scroll-mt-28 py-20">
+        <section id="stack" className="scroll-mt-28 py-14 md:py-20">
           <div className="reveal mx-auto max-w-6xl px-6">
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">My stack</h2>
             <p className="mt-3 text-zinc-400">Tools I use every day to ship fast and reliable apps.</p>
@@ -357,12 +387,12 @@ export default function Page() {
         </section>
 
         {/* CONTACT */}
-        <section id="contact" className="mx-auto max-w-6xl scroll-mt-28 px-6 py-20">
-          <div className="reveal card flex flex-col items-start justify-between gap-8 rounded-3xl p-10 md:flex-row md:items-center md:p-12">
+        <section id="contact" className="mx-auto max-w-6xl scroll-mt-28 px-6 py-14 md:py-20">
+          <div className="reveal card flex flex-col items-start justify-between gap-8 rounded-3xl p-6 sm:p-10 md:flex-row md:items-center md:p-12">
             <div>
               <h2 className="text-2xl font-bold md:text-3xl">Get in touch</h2>
               <p className="mt-3 max-w-xl text-zinc-400">
-                Open to new React Native roles – remote or in Wrocław. Grab my resume or drop me a message on LinkedIn.
+                Open to new React Native roles, remote or in Wrocław. Grab my resume or drop me a message on LinkedIn.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

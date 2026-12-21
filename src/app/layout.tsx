@@ -3,9 +3,9 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sebastian Blaze – React Native Developer",
+  title: "Sebastian Blaze | React Native Developer",
   description:
-    "React Native developer from Wrocław, Poland. I build and ship my own iOS apps – Training Tools and Who Pays?!",
+    "React Native developer from Wrocław, Poland. I build and ship my own iOS apps: Training Tools and Who Pays?!",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
