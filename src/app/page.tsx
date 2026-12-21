@@ -210,8 +210,9 @@ export default function Page() {
       <header className="fixed inset-x-0 top-4 z-50 px-4">
         <nav className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3 transition-all duration-300 ${scrolled ? "nav-glass" : "border border-transparent"}`}>
           <div className="flex items-center gap-8">
-            <a href="#top" aria-label="Sebastian Blaze home" className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 text-sm font-bold tracking-tight">
-              SB
+            <a href="#top" aria-label="Sebastian Blaze home" className="block h-10 w-10 transition-transform hover:-rotate-6 hover:scale-110">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${BASE}/assets/icons/avatar.png`} alt="Sebastian Blaze avatar" className="h-10 w-10 object-contain" />
             </a>
             <ul className="hidden items-center gap-7 text-sm text-zinc-300 md:flex">
               <li><a className="hover:text-white" href="#projects">Projects</a></li>
