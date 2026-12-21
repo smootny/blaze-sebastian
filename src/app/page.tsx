@@ -321,11 +321,12 @@ export default function Page() {
                     ))}
                   </ul>
                   <div className="mt-8 flex flex-wrap gap-3">
-                    {p.appStore ? (
-                      <a href={p.appStore} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-200">
-                        <AppleIcon /> App Store
-                      </a>
-                    ) : null}
+                    <a
+                      {...(p.appStore ? { href: p.appStore, target: "_blank", rel: "noopener noreferrer" } : { "aria-disabled": true })}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-200"
+                    >
+                      <AppleIcon /> App Store
+                    </a>
                     <a href={p.code} target="_blank" rel="noopener noreferrer" className="btn-ghost inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold">
                       <GithubIcon className="h-4 w-4" /> Source code
                     </a>
